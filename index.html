@@ -1,0 +1,529 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.app{padding:1rem 0;max-width:700px}
+.nav{display:flex;gap:4px;margin-bottom:1.25rem;background:var(--color-background-secondary);border-radius:var(--border-radius-lg);padding:4px}
+.nav-btn{flex:1;padding:7px 4px;font-size:12px;font-weight:500;border:none;background:transparent;color:var(--color-text-secondary);border-radius:var(--border-radius-md);cursor:pointer;transition:all .15s}
+.nav-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);border:0.5px solid var(--color-border-tertiary)}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1.25rem;margin-bottom:1rem}
+.sec-label{font-size:11px;font-weight:500;color:var(--color-text-secondary);letter-spacing:.06em;text-transform:uppercase;margin-bottom:.75rem}
+.metric-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:1rem}
+.metric{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.75rem}
+.metric-label{font-size:11px;color:var(--color-text-secondary);margin-bottom:3px}
+.metric-value{font-size:18px;font-weight:500}
+.mv-red{color:#A32D2D}.mv-green{color:#3B6D11}.mv-blue{color:#185FA5}
+.prog-bg{background:var(--color-background-secondary);border-radius:99px;height:8px;overflow:hidden;margin:6px 0}
+.prog-fill{height:100%;border-radius:99px;background:#185FA5;transition:width .4s}
+.debt-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.debt-row:last-child{border-bottom:none}
+.dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+.debt-info{flex:1;min-width:0}
+.debt-name{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.debt-sub{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.tag{display:inline-block;padding:1px 7px;border-radius:99px;font-size:10px;font-weight:500;margin-left:4px}
+.tag-r{background:#FCEBEB;color:#791F1F}
+.tag-g{background:#EAF3DE;color:#27500A}
+.tag-b{background:#E6F1FB;color:#0C447C}
+.tag-a{background:#FAEEDA;color:#633806}
+.btn-row{display:flex;gap:5px;flex-shrink:0}
+button{padding:5px 11px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:transparent;color:var(--color-text-primary);font-size:12px;cursor:pointer}
+button.primary{background:#185FA5;color:#fff;border-color:#185FA5}
+button.danger{color:#A32D2D;border-color:#F7C1C1}
+input[type=text],input[type=number],input[type=date]{width:100%;padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:7px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.hist-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--color-border-tertiary);font-size:13px}
+.hist-row:last-child{border-bottom:none}
+.hist-date{font-size:11px;color:var(--color-text-secondary);min-width:80px}
+.hist-debt{flex:1;font-weight:500}
+.hist-amount{color:#3B6D11;font-weight:500}
+.reminder-row{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:0.5px solid var(--color-border-tertiary)}
+.reminder-row:last-child{border-bottom:none}
+.reminder-info{flex:1}
+.reminder-name{font-size:13px;font-weight:500}
+.reminder-date{font-size:11px;color:var(--color-text-secondary);margin-top:2px}
+.status-dot{width:8px;height:8px;border-radius:50%}
+.empty{color:var(--color-text-secondary);font-size:13px;text-align:center;padding:1.5rem 0}
+.strat-tabs{display:flex;gap:5px;margin-bottom:.75rem}
+.stab{padding:4px 11px;border-radius:99px;font-size:11px;border:0.5px solid var(--color-border-secondary);cursor:pointer;background:transparent;color:var(--color-text-secondary)}
+.stab.active{background:#185FA5;color:#fff;border-color:#185FA5}
+.plan-grid{display:grid;grid-template-columns:2fr 1fr 1fr 80px;gap:6px;font-size:12px;padding:6px 0;border-bottom:0.5px solid var(--color-border-tertiary);align-items:center}
+.plan-grid:last-child{border-bottom:none}
+.tip{background:#E6F1FB;border-left:3px solid #185FA5;border-radius:0 var(--border-radius-md) var(--border-radius-md) 0;padding:9px 12px;font-size:12px;color:#0C447C;margin-top:8px}
+.section-page{display:none}
+.section-page.active{display:block}
+</style>
+
+<div class="app">
+
+<div class="nav">
+  <button class="nav-btn active" onclick="goTab('resumo',this)">Resumo</button>
+  <button class="nav-btn" onclick="goTab('dividas',this)">Dividas</button>
+  <button class="nav-btn" onclick="goTab('plano',this)">Plano</button>
+  <button class="nav-btn" onclick="goTab('historico',this)">Historico</button>
+  <button class="nav-btn" onclick="goTab('lembretes',this)">Lembretes</button>
+</div>
+
+<div id="tab-resumo" class="section-page active">
+  <div class="card">
+    <div class="sec-label">Visao geral</div>
+    <div class="metric-grid">
+      <div class="metric"><div class="metric-label">Renda mensal</div><div class="metric-value mv-blue" id="r-renda">60.000 AOA</div></div>
+      <div class="metric"><div class="metric-label">Total em divida</div><div class="metric-value mv-red" id="r-divida">400.000 AOA</div></div>
+      <div class="metric"><div class="metric-label">Total pago</div><div class="metric-value mv-green" id="r-pago">0 AOA</div></div>
+    </div>
+    <div style="font-size:12px;color:var(--color-text-secondary);margin-bottom:4px">Progresso geral</div>
+    <div class="prog-bg"><div class="prog-fill" id="prog-bar" style="width:0%"></div></div>
+    <div style="font-size:11px;color:var(--color-text-secondary)" id="prog-txt">0% quitado</div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Evolucao da divida</div>
+    <div style="display:flex;gap:12px;margin-bottom:8px;font-size:11px;color:var(--color-text-secondary)">
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#A32D2D;display:inline-block"></span>Divida restante</span>
+      <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#3B6D11;display:inline-block"></span>Total pago</span>
+    </div>
+    <div style="position:relative;width:100%;height:220px"><canvas id="chart-evolucao"></canvas></div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Configurar renda</div>
+    <div style="display:flex;gap:8px;align-items:center">
+      <input type="number" id="renda-input" placeholder="Renda mensal (AOA)" style="margin-bottom:0;flex:1">
+      <button class="primary" onclick="setRenda()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="tab-dividas" class="section-page">
+  <div class="card">
+    <div class="sec-label">Minhas dividas</div>
+    <div id="debt-list"><div class="empty">Nenhuma divida adicionada.</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Adicionar divida</div>
+    <input type="text" id="d-name" placeholder="Nome (ex: Emprestimo banco, cartao...)">
+    <div class="row3">
+      <input type="number" id="d-total" placeholder="Valor total (AOA)">
+      <input type="number" id="d-taxa" placeholder="Juros %/mes">
+      <input type="number" id="d-pago" placeholder="Ja pago (AOA)">
+    </div>
+    <button class="primary" onclick="addDebt()" style="width:100%">+ Adicionar divida</button>
+  </div>
+</div>
+
+<div id="tab-plano" class="section-page">
+  <div class="card">
+    <div class="sec-label">Estrategia</div>
+    <div class="strat-tabs">
+      <button class="stab active" onclick="setStrat('avalanche',this)">Avalanche (menos juros)</button>
+      <button class="stab" onclick="setStrat('snowball',this)">Bola de neve (motivacao)</button>
+    </div>
+    <div style="font-size:12px;margin-bottom:6px;color:var(--color-text-secondary)">Pagamento mensal disponivel</div>
+    <div style="display:flex;align-items:center;gap:10px;margin-bottom:4px">
+      <input type="range" min="5000" max="60000" step="1000" id="pag-slider" oninput="updSlider()" style="flex:1">
+      <span style="font-size:13px;font-weight:500;min-width:80px;text-align:right" id="pag-label">18.000 AOA</span>
+    </div>
+    <div style="font-size:11px;color:var(--color-text-secondary)" id="pag-pct">30% da renda</div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Ordem de pagamento</div>
+    <div id="plan-area"><div class="empty">Adicione dividas para ver o plano.</div></div>
+  </div>
+</div>
+
+<div id="tab-historico" class="section-page">
+  <div class="card">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.75rem">
+      <div class="sec-label" style="margin:0">Historico de pagamentos</div>
+      <button onclick="clearHist()" class="danger" style="font-size:11px;padding:3px 8px">Limpar</button>
+    </div>
+    <div id="hist-list"><div class="empty">Nenhum pagamento registado ainda.</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Registar pagamento manual</div>
+    <div class="row2">
+      <select id="h-debt" style="padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:7px"></select>
+      <input type="number" id="h-amount" placeholder="Valor pago (AOA)">
+    </div>
+    <input type="date" id="h-date">
+    <button class="primary" onclick="addPayment()" style="width:100%">+ Registar pagamento</button>
+  </div>
+</div>
+
+<div id="tab-lembretes" class="section-page">
+  <div class="card">
+    <div class="sec-label">Lembretes de pagamento</div>
+    <div id="rem-list"><div class="empty">Nenhum lembrete criado.</div></div>
+  </div>
+  <div class="card">
+    <div class="sec-label">Criar lembrete</div>
+    <div class="row2">
+      <select id="rem-debt" style="padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:7px"></select>
+      <input type="number" id="rem-valor" placeholder="Valor (AOA)">
+    </div>
+    <div class="row2">
+      <input type="date" id="rem-data" placeholder="Data">
+      <select id="rem-freq" style="padding:7px 10px;font-size:13px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:var(--color-background-primary);color:var(--color-text-primary);margin-bottom:7px">
+        <option value="unico">Unico</option>
+        <option value="mensal">Mensal</option>
+      </select>
+    </div>
+    <button class="primary" onclick="addReminder()" style="width:100%">+ Criar lembrete</button>
+  </div>
+  <div class="card">
+    <div class="sec-label">Exportar plano PDF</div>
+    <p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:10px">Gera um resumo completo do teu plano de pagamento para guardar ou imprimir.</p>
+    <button class="primary" onclick="exportPDF()" style="width:100%">Exportar plano em PDF</button>
+  </div>
+</div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const COLORS=['#378ADD','#D85A30','#1D9E75','#D4537E','#BA7517','#534AB7'];
+const SK='dividas_app_v2';
+let state={renda:60000,debts:[{id:1,name:'Divida principal',total:400000,taxa:0,pago:0}],history:[],reminders:[],strategy:'avalanche',monthly:18000};
+let chartObj=null;
+
+function save(){try{localStorage.setItem(SK,JSON.stringify(state))}catch(e){}}
+function load(){try{const d=localStorage.getItem(SK);if(d)state=JSON.parse(d)}catch(e){}}
+function fmt(n){return Math.round(n).toLocaleString('pt-PT')}
+
+load();
+
+function goTab(id,el){
+  document.querySelectorAll('.section-page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  el.classList.add('active');
+  if(id==='resumo')renderChart();
+  if(id==='historico')populateDebtSelect('h-debt');
+  if(id==='lembretes'){populateDebtSelect('rem-debt');setTodayDate();}
+}
+
+function setTodayDate(){
+  const d=new Date();
+  const s=d.toISOString().split('T')[0];
+  const el=document.getElementById('rem-data');
+  if(el&&!el.value)el.value=s;
+  const h=document.getElementById('h-date');
+  if(h&&!h.value)h.value=s;
+}
+
+function setRenda(){
+  const v=parseFloat(document.getElementById('renda-input').value);
+  if(!v||v<=0)return;
+  state.renda=v;save();renderAll();
+  document.getElementById('renda-input').value='';
+}
+
+function addDebt(){
+  const name=document.getElementById('d-name').value.trim();
+  const total=parseFloat(document.getElementById('d-total').value);
+  const taxa=parseFloat(document.getElementById('d-taxa').value)||0;
+  const pago=parseFloat(document.getElementById('d-pago').value)||0;
+  if(!name||!total||total<=0)return;
+  state.debts.push({id:Date.now(),name,total,taxa,pago});
+  document.getElementById('d-name').value='';
+  document.getElementById('d-total').value='';
+  document.getElementById('d-taxa').value='';
+  document.getElementById('d-pago').value='';
+  save();renderAll();
+}
+
+function removeDebt(id){
+  state.debts=state.debts.filter(d=>d.id!==id);
+  save();renderAll();
+}
+
+function payDebt(id){
+  const d=state.debts.find(x=>x.id===id);
+  if(!d)return;
+  const val=parseFloat(prompt('Quanto pagaste? (AOA)'));
+  if(isNaN(val)||val<=0)return;
+  const real=Math.min(val,d.total-d.pago);
+  d.pago=Math.min(d.pago+real,d.total);
+  const today=new Date().toISOString().split('T')[0];
+  state.history.unshift({id:Date.now(),debtId:id,debtName:d.name,amount:real,date:today});
+  save();renderAll();renderChart();
+}
+
+function addPayment(){
+  const sel=document.getElementById('h-debt');
+  const debtId=parseInt(sel.value);
+  const amount=parseFloat(document.getElementById('h-amount').value);
+  const date=document.getElementById('h-date').value;
+  if(!debtId||!amount||!date)return;
+  const d=state.debts.find(x=>x.id===debtId);
+  if(!d)return;
+  const real=Math.min(amount,d.total-d.pago);
+  d.pago=Math.min(d.pago+real,d.total);
+  state.history.unshift({id:Date.now(),debtId,debtName:d.name,amount:real,date});
+  document.getElementById('h-amount').value='';
+  save();renderAll();renderChart();
+}
+
+function clearHist(){if(confirm('Limpar historico?')){state.history=[];save();renderHist();}}
+
+function addReminder(){
+  const sel=document.getElementById('rem-debt');
+  const debtId=parseInt(sel.value);
+  const valor=parseFloat(document.getElementById('rem-valor').value)||0;
+  const data=document.getElementById('rem-data').value;
+  const freq=document.getElementById('rem-freq').value;
+  if(!debtId||!data)return;
+  const d=state.debts.find(x=>x.id===debtId);
+  if(!d)return;
+  state.reminders.push({id:Date.now(),debtId,debtName:d.name,valor,data,freq,done:false});
+  document.getElementById('rem-valor').value='';
+  save();renderReminders();
+}
+
+function toggleReminder(id){
+  const r=state.reminders.find(x=>x.id===id);
+  if(r)r.done=!r.done;
+  save();renderReminders();
+}
+
+function deleteReminder(id){
+  state.reminders=state.reminders.filter(x=>x.id!==id);
+  save();renderReminders();
+}
+
+function populateDebtSelect(elId){
+  const el=document.getElementById(elId);
+  el.innerHTML=state.debts.map(d=>`<option value="${d.id}">${d.name}</option>`).join('');
+}
+
+function setStrat(s,el){
+  state.strategy=s;
+  document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  save();renderPlan();
+}
+
+function updSlider(){
+  state.monthly=parseInt(document.getElementById('pag-slider').value);
+  document.getElementById('pag-label').textContent=fmt(state.monthly)+' AOA';
+  const pct=Math.round(state.monthly/state.renda*100);
+  document.getElementById('pag-pct').textContent=pct+'% da renda';
+  save();renderPlan();
+}
+
+function calcMeses(principal,taxa,pag){
+  if(principal<=0)return 0;
+  if(taxa===0)return Math.ceil(principal/pag);
+  const r=taxa/100;
+  if(pag<=principal*r)return 999;
+  return Math.ceil(Math.log(pag/(pag-principal*r))/Math.log(1+r));
+}
+
+function calcTotal(debts,monthly){
+  let saldo=debts.map(d=>({...d,restante:d.total-d.pago}));
+  let mes=0;
+  while(saldo.some(d=>d.restante>0.01)&&mes<600){
+    mes++;
+    let disp=monthly;
+    for(let d of saldo){if(d.taxa>0)d.restante+=d.restante*(d.taxa/100);if(d.restante<0)d.restante=0;}
+    for(let d of saldo){if(d.restante<=0.01)continue;const p=Math.min(disp,d.restante);d.restante-=p;disp-=p;if(disp<=0)break;}
+  }
+  return mes;
+}
+
+function renderSummary(){
+  const totalDiv=state.debts.reduce((s,d)=>s+d.total,0);
+  const totalPago=state.debts.reduce((s,d)=>s+d.pago,0);
+  const restante=totalDiv-totalPago;
+  const pct=totalDiv>0?Math.min(100,Math.round(totalPago/totalDiv*100)):0;
+  document.getElementById('r-renda').textContent=fmt(state.renda)+' AOA';
+  document.getElementById('r-divida').textContent=fmt(restante)+' AOA';
+  document.getElementById('r-pago').textContent=fmt(totalPago)+' AOA';
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-txt').textContent=pct+'% quitado';
+}
+
+function renderDebtList(){
+  const el=document.getElementById('debt-list');
+  if(state.debts.length===0){el.innerHTML='<div class="empty">Nenhuma divida.</div>';return;}
+  el.innerHTML=state.debts.map((d,i)=>{
+    const rest=d.total-d.pago;
+    const pct=Math.round(d.pago/d.total*100);
+    const col=COLORS[i%COLORS.length];
+    const taxaTag=d.taxa>0?`<span class="tag tag-r">${d.taxa}%/mes</span>`:'<span class="tag tag-g">sem juros</span>';
+    return `<div class="debt-row">
+      <div class="dot" style="background:${col}"></div>
+      <div class="debt-info">
+        <div class="debt-name">${d.name}${taxaTag}</div>
+        <div class="debt-sub">Restante: <b>${fmt(rest)} AOA</b> &nbsp;|&nbsp; ${pct}% pago</div>
+        <div class="prog-bg" style="height:4px;margin-top:4px"><div class="prog-fill" style="width:${pct}%;background:${col}"></div></div>
+      </div>
+      <div class="btn-row">
+        <button class="primary" onclick="payDebt(${d.id})" style="font-size:11px;padding:4px 9px">Pagar</button>
+        <button class="danger" onclick="removeDebt(${d.id})" style="font-size:11px;padding:4px 8px">X</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderPlan(){
+  const el=document.getElementById('plan-area');
+  if(state.debts.length===0){el.innerHTML='<div class="empty">Adicione dividas.</div>';return;}
+  let sorted=state.debts.map(d=>({...d,restante:d.total-d.pago})).filter(d=>d.restante>0);
+  if(state.strategy==='avalanche')sorted.sort((a,b)=>b.taxa-a.taxa);
+  else sorted.sort((a,b)=>a.restante-b.restante);
+  const labels=['Alta','Media','Baixa'];
+  const tagCls=['tag-r','tag-b','tag-g'];
+  let html=`<div class="plan-grid" style="font-size:11px;color:var(--color-text-secondary)"><div>Divida</div><div>Restante</div><div>Meses est.</div><div>Prioridade</div></div>`;
+  sorted.forEach((d,i)=>{
+    const m=calcMeses(d.restante,d.taxa,state.monthly);
+    const lbl=i===0?'Alta':i===1?'Media':'Baixa';
+    const cls=i===0?'tag-r':i===1?'tag-b':'tag-g';
+    html+=`<div class="plan-grid"><div style="font-size:12px;font-weight:500">${d.name}</div><div style="font-size:12px">${fmt(d.restante)}</div><div style="font-size:12px">${m>=999?'Verificar juros':m}</div><div><span class="tag ${cls}">${lbl}</span></div></div>`;
+  });
+  const totalM=calcTotal(sorted,state.monthly);
+  html+=`<div style="margin-top:10px;padding:9px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:12px">Estimativa: quitar tudo em aprox. <b>${totalM} meses</b> pagando <b>${fmt(state.monthly)} AOA/mes</b>.</div>`;
+  el.innerHTML=html;
+  document.getElementById('pag-slider').value=state.monthly;
+  document.getElementById('pag-label').textContent=fmt(state.monthly)+' AOA';
+  document.getElementById('pag-pct').textContent=Math.round(state.monthly/state.renda*100)+'% da renda';
+}
+
+function renderHist(){
+  const el=document.getElementById('hist-list');
+  if(state.history.length===0){el.innerHTML='<div class="empty">Nenhum pagamento registado.</div>';return;}
+  el.innerHTML=state.history.slice(0,30).map(h=>`
+    <div class="hist-row">
+      <div class="hist-date">${h.date}</div>
+      <div class="hist-debt">${h.debtName}</div>
+      <div class="hist-amount">+${fmt(h.amount)} AOA</div>
+    </div>`).join('');
+}
+
+function renderReminders(){
+  const el=document.getElementById('rem-list');
+  if(state.reminders.length===0){el.innerHTML='<div class="empty">Nenhum lembrete.</div>';return;}
+  const today=new Date().toISOString().split('T')[0];
+  el.innerHTML=state.reminders.map(r=>{
+    const late=r.data<today&&!r.done;
+    const statusColor=r.done?'#3B6D11':late?'#A32D2D':'#BA7517';
+    const statusLabel=r.done?'Pago':late?'Atrasado':'Pendente';
+    const freqTag=r.freq==='mensal'?'<span class="tag tag-b">mensal</span>':'';
+    return `<div class="reminder-row">
+      <div class="status-dot" style="background:${statusColor};flex-shrink:0"></div>
+      <div class="reminder-info">
+        <div class="reminder-name">${r.debtName}${freqTag} ${r.valor>0?'— '+fmt(r.valor)+' AOA':''}</div>
+        <div class="reminder-date">${r.data} &nbsp;|&nbsp; ${statusLabel}</div>
+      </div>
+      <div class="btn-row">
+        <button onclick="toggleReminder(${r.id})" style="font-size:11px;padding:3px 8px">${r.done?'Reabrir':'Marcar pago'}</button>
+        <button class="danger" onclick="deleteReminder(${r.id})" style="font-size:11px;padding:3px 7px">X</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderChart(){
+  const totalDiv=state.debts.reduce((s,d)=>s+d.total,0);
+  const totalPago=state.debts.reduce((s,d)=>s+d.pago,0);
+  const restante=totalDiv-totalPago;
+  const payHist=[];
+  const dateMap={};
+  state.history.forEach(h=>{dateMap[h.date]=(dateMap[h.date]||0)+h.amount;});
+  const dates=Object.keys(dateMap).sort();
+  let cumPago=0;
+  const labels=['Inicio',...dates];
+  const restData=[totalDiv];
+  const pagoData=[0];
+  dates.forEach(d=>{cumPago+=dateMap[d];restData.push(Math.max(0,totalDiv-cumPago));pagoData.push(cumPago);});
+  const ctx=document.getElementById('chart-evolucao');
+  if(!ctx)return;
+  if(chartObj){chartObj.destroy();}
+  chartObj=new Chart(ctx,{
+    type:'line',
+    data:{
+      labels,
+      datasets:[
+        {label:'Divida restante',data:restData,borderColor:'#A32D2D',backgroundColor:'rgba(163,45,45,0.08)',tension:.3,fill:true,pointRadius:3},
+        {label:'Total pago',data:pagoData,borderColor:'#3B6D11',backgroundColor:'rgba(59,109,17,0.08)',tension:.3,fill:true,pointRadius:3}
+      ]
+    },
+    options:{
+      responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false}},
+      scales:{
+        y:{ticks:{callback:v=>fmt(v),font:{size:10}},grid:{color:'rgba(128,128,128,0.1)'}},
+        x:{ticks:{font:{size:10},maxRotation:30},grid:{display:false}}
+      }
+    }
+  });
+}
+
+function exportPDF(){
+  const totalDiv=state.debts.reduce((s,d)=>s+d.total,0);
+  const totalPago=state.debts.reduce((s,d)=>s+d.pago,0);
+  const restante=totalDiv-totalPago;
+  const pct=totalDiv>0?Math.round(totalPago/totalDiv*100):0;
+  const today=new Date().toLocaleDateString('pt-PT');
+  const debtRows=state.debts.map(d=>`
+    <tr>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee">${d.name}</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right">${fmt(d.total)} AOA</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;color:#3B6D11">${fmt(d.pago)} AOA</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:right;color:#A32D2D">${fmt(d.total-d.pago)} AOA</td>
+      <td style="padding:6px 8px;border-bottom:1px solid #eee;text-align:center">${d.taxa>0?d.taxa+'%':'—'}</td>
+    </tr>`).join('');
+  const histRows=state.history.slice(0,15).map(h=>`
+    <tr>
+      <td style="padding:5px 8px;border-bottom:1px solid #eee">${h.date}</td>
+      <td style="padding:5px 8px;border-bottom:1px solid #eee">${h.debtName}</td>
+      <td style="padding:5px 8px;border-bottom:1px solid #eee;text-align:right;color:#3B6D11">${fmt(h.amount)} AOA</td>
+    </tr>`).join('');
+  const totalM=calcTotal(state.debts.map(d=>({...d,restante:d.total-d.pago})).filter(d=>d.restante>0),state.monthly);
+  const html=`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Plano de Pagamento de Dividas</title>
+  <style>body{font-family:Arial,sans-serif;max-width:700px;margin:40px auto;color:#222;font-size:14px}
+  h1{font-size:22px;margin-bottom:4px}h2{font-size:15px;margin:24px 0 10px;color:#444}
+  .badge{display:inline-block;padding:3px 10px;border-radius:99px;font-size:12px;font-weight:bold}
+  .metric-row{display:flex;gap:16px;margin:16px 0}
+  .metric{background:#f5f5f5;border-radius:8px;padding:12px 16px;flex:1}
+  .metric-label{font-size:11px;color:#888;margin-bottom:4px}
+  .metric-val{font-size:18px;font-weight:bold}
+  table{width:100%;border-collapse:collapse}th{text-align:left;padding:6px 8px;background:#f5f5f5;font-size:12px}
+  .tip{background:#E6F1FB;border-left:3px solid #185FA5;padding:10px 14px;font-size:13px;color:#0C447C;margin-top:12px;border-radius:0 6px 6px 0}
+  @media print{body{margin:20px}}</style></head><body>
+  <h1>Plano de Pagamento de Dividas</h1>
+  <p style="color:#888;font-size:12px">Gerado em ${today}</p>
+  <div class="metric-row">
+    <div class="metric"><div class="metric-label">Renda mensal</div><div class="metric-val" style="color:#185FA5">${fmt(state.renda)} AOA</div></div>
+    <div class="metric"><div class="metric-label">Divida restante</div><div class="metric-val" style="color:#A32D2D">${fmt(restante)} AOA</div></div>
+    <div class="metric"><div class="metric-label">Total pago</div><div class="metric-val" style="color:#3B6D11">${fmt(totalPago)} AOA</div></div>
+    <div class="metric"><div class="metric-label">Progresso</div><div class="metric-val">${pct}%</div></div>
+  </div>
+  <h2>Minhas dividas</h2>
+  <table><tr><th>Divida</th><th style="text-align:right">Total</th><th style="text-align:right">Pago</th><th style="text-align:right">Restante</th><th style="text-align:center">Juros/mes</th></tr>${debtRows}</table>
+  <h2>Plano de pagamento</h2>
+  <p>Estrategia: <b>${state.strategy==='avalanche'?'Avalanche (menor juro total)':'Bola de neve (motivacao)'}</b></p>
+  <p>Pagamento mensal: <b>${fmt(state.monthly)} AOA</b> (${Math.round(state.monthly/state.renda*100)}% da renda)</p>
+  <p>Estimativa para quitar tudo: <b>${totalM} meses</b></p>
+  <div class="tip">Dica: Separa o valor do pagamento assim que receberes o salario, antes de qualquer outro gasto.</div>
+  ${state.history.length>0?`<h2>Historico de pagamentos (ultimos 15)</h2><table><tr><th>Data</th><th>Divida</th><th style="text-align:right">Valor</th></tr>${histRows}</table>`:'' }
+  <p style="margin-top:32px;font-size:11px;color:#aaa;text-align:center">Gestor de Dividas — Gerado automaticamente</p>
+  </body></html>`;
+  const blob=new Blob([html],{type:'text/html'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url;a.download='plano-dividas.html';a.click();
+  URL.revokeObjectURL(url);
+}
+
+function renderAll(){
+  renderSummary();
+  renderDebtList();
+  renderPlan();
+  renderHist();
+  renderReminders();
+}
+
+renderAll();
+setTodayDate();
+setTimeout(()=>renderChart(),300);
+</script>
